@@ -11,7 +11,7 @@
 ## Pool details
 
 - Buy-in: **$20**, sent by Venmo to `james-abrams-9`.
-- Payouts shown on the main page: 1st $150, 2nd $100, 3rd $50, and $60 for closest total points across playoff games.
+- Payouts: **TBD**.
 - The name field suggests participants with current-season entries from `Sheet1`. A new participant can type a new name; after submitting picks, that name appears in the suggestions.
 
 ## What the backend stores
