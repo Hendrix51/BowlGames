@@ -21,10 +21,9 @@ const MISSING_OU_PENALTY = 1000;
 // If true, normalize game IDs to lowercase on read/write to avoid case-mismatch bugs.
 const NORMALIZE_GAME_IDS = true;
 
-// Current 2026–27 season IDs use dates from Dec. 2026 through Jan. 2027.
-// Keep this aligned with the season dates used in the HTML game IDs.
+// Pool window starts Dec. 18, 2026. Keep this aligned with the HTML game lists.
 function isCurrentSeasonGameId_(gameId) {
-  return /-(2026-12-\d{2}|2027-01-\d{2})$/.test(normId_(gameId));
+  return /-(2026-12-(1[89]|2\d|3[01])|2027-01-(0[1-9]|[12]\d|3[01]))$/.test(normId_(gameId));
 }
 
 function filterCurrentSeasonPicks_(pickObj, playoffOnly) {
@@ -39,8 +38,8 @@ function filterCurrentSeasonPicks_(pickObj, playoffOnly) {
   return current;
 }
 
-// Run once from the Apps Script editor to remove prior-season records while
-// preserving current-season picks, email addresses, and sheet headers.
+// Run once from the Apps Script editor to remove prior-season records and
+// games before Dec. 18 while preserving eligible picks, emails, and headers.
 function clearPriorSeasonEntries() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const picksSheet = ss.getSheetByName(PICKS_SHEET);
@@ -50,7 +49,7 @@ function clearPriorSeasonEntries() {
   const removedPicks = picksSheet ? cleanPriorSeasonPicks_(picksSheet) : 0;
   const removedResults = resultsSheet ? cleanPriorSeasonResults_(resultsSheet, false) : 0;
   const removedOUTotals = ouResultsSheet ? cleanPriorSeasonResults_(ouResultsSheet, true) : 0;
-  const summary = `Removed ${removedPicks} old pick rows, ${removedResults} old spread results, and ${removedOUTotals} old O/U results.`;
+  const summary = `Cleaned picks to Dec. 18 onward; removed ${removedPicks} rows with no eligible picks, ${removedResults} ineligible spread results, and ${removedOUTotals} ineligible O/U results.`;
   Logger.log(summary);
   return summary;
 }
