@@ -39,6 +39,6 @@ The Google Drive connector is currently disabled by the ChatGPT workspace policy
 
 ## Important notes
 
-- Odds and totals on the picks page are a snapshot from CBS Sports/FanDuel and can change. Update those values in the game objects when you refresh the lines or add games.
+- Odds and totals on the picks page are a snapshot from CBS Sports/FanDuel. Update those values in the game objects when refreshing lines or adding games.
 - Email is collected but not verified as account ownership. The backend binds a name to the first email saved for it and prevents later pick edits, but email verification would be needed for stronger identity checks.
 - The season filter in `code.gs` currently recognizes IDs ending in dates from December 2026 or January 2027. Update `isCurrentSeasonGameId_` for a future season.
