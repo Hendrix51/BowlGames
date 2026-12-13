@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bowl Pick’em Message Board</title>
+  <style>
+    html { min-height: 100%; }
+    html::before {
+      content: ""; position: fixed; inset: 0; z-index: -2;
+      background: url("assets/kick6.webp") center / cover no-repeat;
+    }
+    body::before {
+      content: ""; position: fixed; inset: 0; z-index: -1;
+      background: rgba(246,247,251,.86);
+    }
+    body { margin:0; min-height:100vh; color:#111; background:transparent;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; }
+    .wrap { max-width:900px; margin:0 auto; padding:24px; }
+    .card { background:#fff; border-radius:16px; padding:20px;
+      box-shadow:0 6px 20px rgba(0,0,0,.06); margin-bottom:16px; }
+    h1 { margin:0 0 8px; font-size:24px; }
+    h2 { margin:0 0 14px; font-size:19px; }
+    .sub,.muted { opacity:.72; }
+    .sub { margin:0 0 16px; }
+    .nav,.formRow { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+    .nav { margin:14px 0 4px; }
+    a.btn,button {
+      display:inline-block; border:0; border-radius:10px; padding:10px 14px;
+      background:#111; color:#fff; text-decoration:none; font-weight:750; cursor:pointer;
+    }
+    button:disabled { opacity:.5; cursor:not-allowed; }
+    input,textarea {
+      box-sizing:border-box; width:100%; padding:11px 12px; border:1px solid #ddd;
+      border-radius:10px; font:inherit; background:#fff; color:#111;
+    }
+    .field { flex:1 1 250px; }
+    .field label { display:block; margin:0 0 6px; font-weight:700; font-size:13px; }
+    textarea { min-height:105px; resize:vertical; }
+    .messageList { display:grid; gap:10px; }
+    .message {
+      padding:14px; border:1px solid rgba(0,0,0,.08); border-radius:13px;
+      background:rgba(255,255,255,.88); overflow-wrap:anywhere;
+    }
+    .messageHead { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-bottom:7px; }
+    .messageName { font-weight:800; }
+    .messageTime { color:#666; font-size:12px; }
+    .messageText { white-space:pre-wrap; line-height:1.45; }
+    #status { min-height:1.4em; font-size:13px; }
+    .err { color:#b00020; font-weight:700; }
+    .ok { color:#0a7a2f; font-weight:700; }
+    @media(max-width:600px) { .wrap { padding:14px; } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="card">
+      <h1>Message Board</h1>
+      <p class="sub">Talk bowl games, picks, and playoff predictions with the group.</p>
+      <nav class="nav" aria-label="Site navigation">
+        <a class="btn" href="index.html">Back to Picks</a>
+        <a class="btn" href="leaderboard.html">Spread Leaderboard</a>
+        <a class="btn" href="ou.html">Total Points</a>
+      </nav>
+    </section>
+
+    <section class="card" aria-labelledby="postHeading">
+      <h2 id="postHeading">Post a message</h2>
+      <p class="sub">Use the same name and email you submitted with your picks. Your email stays private.</p>
+      <form id="messageForm">
+        <div class="formRow">
+          <div class="field">
+            <label for="name">Your name</label>
+            <input id="name" name="name" maxlength="80" autocomplete="name" required>
+          </div>
+          <div class="field">
+            <label for="email">Email address</label>
+            <input id="email" name="email" type="email" maxlength="254" autocomplete="email" required>
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <label for="message" style="display:block;margin-bottom:6px;font-weight:700;font-size:13px;">Message</label>
+          <textarea id="message" name="message" maxlength="500" placeholder="Write a message…" required></textarea>
+        </div>
+        <div class="formRow" style="justify-content:space-between;margin-top:12px;">
+          <span id="status" class="muted" role="status" aria-live="polite"></span>
+          <button id="postButton" type="submit">Post message</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="boardHeading">
+      <div class="formRow" style="justify-content:space-between;margin-bottom:14px;">
+        <h2 id="boardHeading" style="margin:0;">Recent messages</h2>
+        <button id="refreshButton" type="button">Refresh</button>
+      </div>
+      <div id="messages" class="messageList" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzDZv4jHUdu7t7crWX4-3GToFzvHKofDSfNANUrVyGCs0Igb3HPYWw8liHOEoIZGHKmnA/exec";
+    const form = document.getElementById("messageForm");
+    const statusEl = document.getElementById("status");
+    const messagesEl = document.getElementById("messages");
+    const postButton = document.getElementById("postButton");
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, c => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+      }[c]));
+    }
+
+    function formatTime(value) {
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? "" : date.toLocaleString(undefined, {
+        month:"short", day:"numeric", hour:"numeric", minute:"2-digit"
+      });
+    }
+
+    async function loadMessages() {
+      messagesEl.innerHTML = '<p class="muted">Loading messages…</p>';
+      try {
+        const response = await fetch(SCRIPT_URL + "?action=board", { method:"GET" });
+        const data = await response.json();
+        if (!data.ok) throw new Error(data.error || "Could not load messages.");
+        const messages = data.messages || [];
+        messagesEl.innerHTML = messages.length ? messages.map(item => `
+          <article class="message">
+            <div class="messageHead">
+              <span class="messageName">${escapeHtml(item.name)}</span>
+              <time class="messageTime">${escapeHtml(formatTime(item.timestamp))}</time>
+            </div>
+            <div class="messageText">${escapeHtml(item.message)}</div>
+          </article>
+        `).join("") : '<p class="muted">No messages yet. Start the conversation.</p>';
+      } catch (error) {
+        messagesEl.innerHTML = `<p class="err">${escapeHtml(error.message)}</p>`;
+      }
+    }
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      postButton.disabled = true;
+      statusEl.className = "muted";
+      statusEl.textContent = "Posting…";
+      const payload = {
+        action:"post_message",
+        name:document.getElementById("name").value.trim(),
+        email:document.getElementById("email").value.trim(),
+        message:document.getElementById("message").value.trim()
+      };
+      try {
+        const response = await fetch(SCRIPT_URL, {
+          method:"POST",
+          headers:{ "Content-Type":"text/plain;charset=utf-8" },
+          body:JSON.stringify(payload)
+        });
+        const data = await response.json();
+        if (!data.ok) throw new Error(data.error || "Could not post message.");
+        document.getElementById("message").value = "";
+        statusEl.className = "ok";
+        statusEl.textContent = "Message posted.";
+        await loadMessages();
+      } catch (error) {
+        statusEl.className = "err";
+        statusEl.textContent = error.message;
+      } finally {
+        postButton.disabled = false;
+      }
+    });
+
+    document.getElementById("refreshButton").addEventListener("click", loadMessages);
+    loadMessages();
+  </script>
+</body>
+</html>

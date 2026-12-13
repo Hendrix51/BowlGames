@@ -120,6 +120,16 @@
       background: #fff;
     }
 
+    .emailInput {
+      width: 280px;
+      max-width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      font-size: 14px;
+      background: #fff;
+    }
+
     /* ---------- "Your Picks" ---------- */
     #yourPicksCard { display: none; }
     .yourPicksList { margin: 0; padding-left: 18px; }
@@ -158,20 +168,22 @@
   <div class="wrap">
     <div class="sticky">
       <div class="card">
-        <h1>College Football Bowl Pick’em 2025</h1>
-        <p class="sub">Pick spreads for each game and enter a total points prediction, then submit.</p>
-        <p class="sub">New and improved format this year, thanks ChatGPT.</p>
+        <h1>College Football Bowl Pick’em 2026–27</h1>
+        <p class="sub">Pick a team for each game and enter a total points prediction, then submit.</p>
+        <p class="sub">Odds: <a href="https://www.cbssports.com/college-football/news/college-football-bowl-games-odds-2026-27/" target="_blank" rel="noopener">CBS Sports</a> (FanDuel lines, checked Dec. 13, 2026; odds can change).</p>
         <p class="sub"><strong>Payouts:</strong> 
           1st Place – $150 · 
           2nd Place – $100 · 
           3rd Place – $50 · 
           Closest Total Points (Playoff Games) – $60
         </p>
+        <p class="sub"><strong>Buy-in:</strong> $20 — Venmo: <strong>james-abrams-9</strong></p>
 
 
         <div class="row" style="gap:8px;">
           <a class="leaderboard-btn" href="leaderboard.html">View Spread Leaderboard</a>
           <a class="leaderboard-btn" href="ou.html">View Total Points Leaderboard</a>
+          <a class="leaderboard-btn" href="board.html">Message Board</a>
         </div>
 
         <div class="row" style="margin-top:12px;">
@@ -197,10 +209,13 @@
             <option>olivermichaud</option>
           </select>
 
+          <input id="email" class="emailInput" type="email" autocomplete="email" placeholder="Email address" aria-label="Email address" required>
+
           <button id="submitBtn" class="primary" disabled>Submit Picks</button>
-          <button id="editBtn" class="ghost" style="display:none;">Change Picks</button>
+
           <span id="status" class="small"></span>
         </div>
+        <p class="small">Your email is stored privately for your entry and is never shown on the leaderboard or message board.</p>
       </div>
     </div>
 
@@ -217,17 +232,54 @@
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzDZv4jHUdu7t7crWX4-3GToFzvHKofDSfNANUrVyGCs0Igb3HPYWw8liHOEoIZGHKmnA/exec";
 
-    // ✅ Replace this with your FULL list. Important: every game MUST have a unique id.
-    // Optional: include ouLine if you want to display sportsbook total.
+    // Confirmed 2026–27 matchups with current spread and total lines (CBS Sports).
     const GAMES = [
-      { id: "cfp-natty-2026-01-19", date: "Jan 19, 2026", bowl: "CFB National Championship",
-        team1: "Miami (FL)", team2: "Indiana", spread1: "+8.5", spread2: "-8.5", ouLine: "Current Total Line is 47.5" }
+      { id: "salute-to-veterans-2026-12-15", date: "Dec 15, 2026", bowl: "IS4S Salute to Veterans Bowl", team1: "Kennesaw State", team2: "Tulsa", spread1: "+7.5", spread2: "-7.5", ouLine: "55.5" },
+      { id: "frisco-football-classic-2026-12-15", date: "Dec 15, 2026", bowl: "Frisco Football Classic", team1: "Buffalo", team2: "North Texas", spread1: "+10.5", spread2: "-10.5", ouLine: "58.5" },
+      { id: "san-juan-2026-12-16", date: "Dec 16, 2026", bowl: "San Juan Bowl", team1: "South Alabama", team2: "Fresno State", spread1: "+6.5", spread2: "-6.5", ouLine: "55.5" },
+      { id: "boca-raton-2026-12-18", date: "Dec 18, 2026", bowl: "CURE Auto Insurance Boca Raton Bowl", team1: "Florida Atlantic", team2: "UConn", spread1: "+3.5", spread2: "-3.5", ouLine: "65.5" },
+      { id: "gasparilla-2026-12-18", date: "Dec 18, 2026", bowl: "Union Home Mortgage Gasparilla Bowl", team1: "Cincinnati", team2: "Alabama", spread1: "+13.5", spread2: "-13.5", ouLine: "54.5" },
+      { id: "cfp-first-round-indiana-byu-2026-12-18", date: "Dec 18, 2026", bowl: "CFP First Round", team1: "Indiana", team2: "BYU", spread1: "+1.5", spread2: "-1.5", ouLine: "43.5" },
+      { id: "cfp-first-round-iowa-tennessee-2026-12-19", date: "Dec 19, 2026", bowl: "CFP First Round", team1: "Iowa", team2: "Tennessee", spread1: "+4.5", spread2: "-4.5", ouLine: "37.5" },
+      { id: "cfp-first-round-boise-texas-2026-12-19", date: "Dec 19, 2026", bowl: "CFP First Round", team1: "Boise State", team2: "Texas", spread1: "+20.5", spread2: "-20.5", ouLine: "51.5" },
+      { id: "cfp-first-round-texas-tech-miami-2026-12-19", date: "Dec 19, 2026", bowl: "CFP First Round", team1: "Texas Tech", team2: "Miami", spread1: "+6.5", spread2: "-6.5", ouLine: "64.5" },
+      { id: "myrtle-beach-2026-12-21", date: "Dec 21, 2026", bowl: "Myrtle Beach Bowl", team1: "Middle Tennessee", team2: "App State", spread1: "+3.5", spread2: "-3.5", ouLine: "52.5" },
+      { id: "potato-2026-12-21", date: "Dec 21, 2026", bowl: "Famous Idaho Potato Bowl", team1: "Western Michigan", team2: "Texas State", spread1: "+7.5", spread2: "-7.5", ouLine: "55.5" },
+      { id: "puerto-rico-2026-12-22", date: "Dec 22, 2026", bowl: "Puerto Rico Bowl", team1: "Delaware", team2: "Miami (OH)", spread1: "+2.5", spread2: "-2.5", ouLine: "55.5" },
+      { id: "cure-2026-12-22", date: "Dec 22, 2026", bowl: "StaffDNA Cure Bowl", team1: "Toledo", team2: "Georgia Southern", spread1: "+6.5", spread2: "-6.5", ouLine: "51.5" },
+      { id: "independence-2026-12-22", date: "Dec 22, 2026", bowl: "Independence Bowl", team1: "Arizona State", team2: "Washington", spread1: "+3.5", spread2: "-3.5", ouLine: "50.5" },
+      { id: "new-orleans-2026-12-23", date: "Dec 23, 2026", bowl: "New Orleans Bowl", team1: "Louisiana", team2: "Jacksonville State", spread1: "+1.5", spread2: "-1.5", ouLine: "51.5" },
+      { id: "armed-forces-2026-12-23", date: "Dec 23, 2026", bowl: "Lockheed Martin Armed Forces Bowl", team1: "UTSA", team2: "Air Force", spread1: "+6.5", spread2: "-6.5", ouLine: "53.5" },
+      { id: "poinsettia-2026-12-23", date: "Dec 23, 2026", bowl: "Poinsettia Bowl", team1: "Stanford", team2: "Oregon State", spread1: "+1.5", spread2: "-1.5", ouLine: "65.5" },
+      { id: "frisco-2026-12-23", date: "Dec 23, 2026", bowl: "Frisco Bowl", team1: "New Mexico", team2: "Liberty", spread1: "+2.5", spread2: "-2.5", ouLine: "41.5" },
+      { id: "new-mexico-2026-12-24", date: "Dec 24, 2026", bowl: "Isleta New Mexico Bowl", team1: "Tulane", team2: "Wyoming", spread1: "-3.5", spread2: "+3.5", ouLine: "45.5" },
+      { id: "hawaii-2026-12-24", date: "Dec 24, 2026", bowl: "Sheraton Hawaiʻi Bowl", team1: "San Diego State", team2: "UNLV", spread1: "+2.5", spread2: "-2.5", ouLine: "52.5" },
+      { id: "pinstripe-2026-12-26", date: "Dec 26, 2026", bowl: "Pinstripe Bowl", team1: "Northwestern", team2: "Virginia", spread1: "+1.5", spread2: "-1.5", ouLine: "42.5" },
+      { id: "fenway-2026-12-26", date: "Dec 26, 2026", bowl: "Wasabi Fenway Bowl", team1: "Pittsburgh", team2: "James Madison", spread1: "+2.5", spread2: "-2.5", ouLine: "54.5" },
+      { id: "mayo-2026-12-26", date: "Dec 26, 2026", bowl: "Duke’s Mayo Bowl", team1: "Illinois", team2: "North Carolina", spread1: "+4.5", spread2: "-4.5", ouLine: "48.5" },
+      { id: "68-ventures-2026-12-26", date: "Dec 26, 2026", bowl: "68 Ventures Bowl", team1: "Central Michigan", team2: "Marshall", spread1: "+2.5", spread2: "-2.5", ouLine: "50.5" },
+      { id: "cactus-2026-12-26", date: "Dec 26, 2026", bowl: "Cactus Bowl", team1: "Minnesota", team2: "UCF", spread1: "+3.5", spread2: "-3.5", ouLine: "41.5" },
+      { id: "military-2026-12-28", date: "Dec 28, 2026", bowl: "Military Bowl", team1: "Army", team2: "Virginia Tech", spread1: "+3.5", spread2: "-3.5", ouLine: "50.5" },
+      { id: "holiday-2026-12-28", date: "Dec 28, 2026", bowl: "Holiday Bowl", team1: "Duke", team2: "Arizona", spread1: "+5.5", spread2: "-5.5", ouLine: "51.5" },
+      { id: "birmingham-2026-12-29", date: "Dec 29, 2026", bowl: "JLab Birmingham Bowl", team1: "East Carolina", team2: "South Carolina", spread1: "+12.5", spread2: "-12.5", ouLine: "45.5" },
+      { id: "poptarts-2026-12-29", date: "Dec 29, 2026", bowl: "Pop-Tarts Bowl", team1: "Oklahoma State", team2: "Clemson", spread1: "+2.5", spread2: "-2.5", ouLine: "50.5" },
+      { id: "alamo-2026-12-29", date: "Dec 29, 2026", bowl: "Alamo Bowl", team1: "Houston", team2: "Oregon", spread1: "+4", spread2: "-4", ouLine: "55.5" },
+      { id: "gator-2026-12-30", date: "Dec 30, 2026", bowl: "Gator Bowl", team1: "Louisville", team2: "Auburn", spread1: "+1.5", spread2: "-1.5", ouLine: "55.5" },
+      { id: "music-city-2026-12-30", date: "Dec 30, 2026", bowl: "Music City Bowl", team1: "Penn State", team2: "Kentucky", spread1: "-3.5", spread2: "+3.5", ouLine: "46.5" },
+      { id: "reliaquest-2026-12-31", date: "Dec 31, 2026", bowl: "ReliaQuest Bowl", team1: "Nebraska", team2: "Florida", spread1: "+2.5", spread2: "-2.5", ouLine: "47.5" },
+      { id: "sun-2026-12-31", date: "Dec 31, 2026", bowl: "Sun Bowl", team1: "SMU", team2: "UCLA", spread1: "+4.5", spread2: "-4.5", ouLine: "48.5" },
+      { id: "las-vegas-2026-12-31", date: "Dec 31, 2026", bowl: "Las Vegas Bowl", team1: "Ole Miss", team2: "USC", spread1: "+1.5", spread2: "-1.5", ouLine: "57.5" },
+      { id: "texas-2026-12-31", date: "Dec 31, 2026", bowl: "Texas Bowl", team1: "Baylor", team2: "Missouri", spread1: "+7.5", spread2: "-7.5", ouLine: "47.5" },
+      { id: "citrus-2027-01-02", date: "Jan 2, 2027", bowl: "Citrus Bowl", team1: "Wisconsin", team2: "Oklahoma", spread1: "+6.5", spread2: "-6.5", ouLine: "37.5" },
+      { id: "first-responder-2027-01-02", date: "Jan 2, 2027", bowl: "SERVPRO First Responder Bowl", team1: "Memphis", team2: "Louisiana Tech", spread1: "-2.5", spread2: "+2.5", ouLine: "58.5" },
+      { id: "arizona-2027-01-02", date: "Jan 2, 2027", bowl: "Arizona Bowl", team1: "Ohio", team2: "North Dakota State", spread1: "+9.5", spread2: "-9.5", ouLine: "44.5" },
+      { id: "liberty-2027-01-02", date: "Jan 2, 2027", bowl: "Liberty Bowl", team1: "Iowa State", team2: "LSU", spread1: "+6.5", spread2: "-6.5", ouLine: "52.5" }
     ];
 
     const elGames = document.getElementById("games");
     const elName = document.getElementById("name");
+    const elEmail = document.getElementById("email");
     const elBtn = document.getElementById("submitBtn");
-    const elEdit = document.getElementById("editBtn");
     const elStatus = document.getElementById("status");
 
     const elYourPicksCard = document.getElementById("yourPicksCard");
@@ -237,6 +289,8 @@
     const picks = {};   // gameId -> pickedTeam
     const ouPicks = {}; // gameId -> number
     let locked = false;
+    let loadingSavedPicks = false;
+    let savedPicksRequest = 0;
 
     function escapeHtml(s) {
       return String(s ?? "").replace(/[&<>"']/g, c => ({
@@ -294,7 +348,7 @@
 
         // Spread listeners
         card.querySelectorAll(`input[name="${CSS.escape(groupName)}"]`).forEach(inp => {
-          inp.disabled = locked;
+          inp.disabled = locked || Object.prototype.hasOwnProperty.call(picks, g.id);
           inp.addEventListener("change", e => {
             picks[g.id] = e.target.value;
             validate();
@@ -305,7 +359,7 @@
         const ouInput = card.querySelector(`#${CSS.escape(ouId)}`);
         if (ouInput) {
           if (ouPicks[g.id] !== undefined) ouInput.value = ouPicks[g.id];
-          ouInput.disabled = locked;
+          ouInput.disabled = locked || Object.prototype.hasOwnProperty.call(ouPicks, g.id);
 
           ouInput.addEventListener("input", (e) => {
             const v = e.target.value;
@@ -320,15 +374,18 @@
 
     function validate() {
       const nameOk = elName.value.trim().length > 0;
+      const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(elEmail.value.trim());
       const allPicked = GAMES.every(g => picks[g.id]);
       const allOuFilled = GAMES.every(g => typeof ouPicks[g.id] === "number" && Number.isFinite(ouPicks[g.id]));
       const urlOk = SCRIPT_URL && SCRIPT_URL.startsWith("https://script.google.com/") && SCRIPT_URL.endsWith("/exec");
 
-      elBtn.disabled = locked || !(nameOk && allPicked && allOuFilled && urlOk);
+      elBtn.disabled = locked || loadingSavedPicks || !(nameOk && emailOk && allPicked && allOuFilled && urlOk);
 
       elStatus.textContent =
         !urlOk ? "Fix SCRIPT_URL (must end with /exec)." :
         !nameOk ? "Select your name." :
+        !emailOk ? "Enter a valid email address." :
+        loadingSavedPicks ? "Loading your saved picks…" :
         !allPicked ? "Pick every game." :
         !allOuFilled ? "Enter a total points prediction for every game." :
         "";
@@ -339,8 +396,46 @@
     function setLocked(isLocked) {
       locked = isLocked;
       elName.disabled = isLocked;
-      elEdit.style.display = isLocked ? "" : "none";
+      elEmail.disabled = isLocked;
       render();
+    }
+
+    async function loadSavedPicks_() {
+      const requestId = ++savedPicksRequest;
+      const name = elName.value.trim();
+      const email = elEmail.value.trim();
+      for (const key of Object.keys(picks)) delete picks[key];
+      for (const key of Object.keys(ouPicks)) delete ouPicks[key];
+
+      if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        loadingSavedPicks = false;
+        render();
+        return;
+      }
+
+      loadingSavedPicks = true;
+      render();
+      try {
+        const response = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "get_my_picks", name, email })
+        });
+        const data = await response.json();
+        if (requestId !== savedPicksRequest) return;
+        if (!data.ok) throw new Error(data.error || "Could not load saved picks");
+        Object.assign(picks, data.picks || {});
+        Object.assign(ouPicks, data.ouPicks || {});
+        loadingSavedPicks = false;
+        render();
+        if (data.found) elStatus.textContent = "Saved picks loaded. Submitted games are locked; you can fill in newly added games.";
+      } catch (error) {
+        if (requestId !== savedPicksRequest) return;
+        loadingSavedPicks = false;
+        render();
+        elStatus.textContent = "Could not load saved picks: " + error.message;
+        elStatus.className = "err";
+      }
     }
 
     function showYourPicks() {
@@ -362,21 +457,15 @@
       elYourPicksCard.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
-    elName.addEventListener("change", validate);
-
-    elEdit.addEventListener("click", () => {
-      elYourPicksCard.style.display = "none";
-      elStatus.textContent = "Edit your picks, then re-submit.";
-      elStatus.className = "small";
-      setLocked(false);
-    });
+    elName.addEventListener("change", loadSavedPicks_);
+    elEmail.addEventListener("change", loadSavedPicks_);
 
     elBtn.addEventListener("click", async () => {
       elBtn.disabled = true;
       elStatus.textContent = "Submitting…";
       elStatus.className = "small";
 
-      const payload = { name: elName.value.trim(), picks, ouPicks };
+      const payload = { name: elName.value.trim(), email: elEmail.value.trim(), picks, ouPicks };
 
       try {
         const res = await fetch(SCRIPT_URL, {

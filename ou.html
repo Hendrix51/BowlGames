@@ -76,11 +76,12 @@
       <div class="row" style="justify-content:space-between;">
         <div>
           <h1>Total Points Picks</h1>
-          <p class="sub">Everyone’s Total Points predictions by game. Leaderboard = lowest total absolute error once actual totals are entered.</p>
+          <p class="sub">Playoff-game total predictions. Leaderboard = lowest total absolute error once actual totals are entered. Totals from <a href="https://www.cbssports.com/college-football/news/college-football-bowl-games-odds-2026-27/" target="_blank" rel="noopener">CBS Sports</a>, checked Dec. 13, 2026; lines can change.</p>
         </div>
         <div class="row">
           <a class="btn" href="index.html">Back to Picks</a>
           <a class="btn" href="leaderboard.html">Spread Leaderboard</a>
+          <a class="btn" href="board.html">Message Board</a>
         </div>
       </div>
       <div id="status" class="muted">Loading…</div>
@@ -103,28 +104,12 @@
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzDZv4jHUdu7t7crWX4-3GToFzvHKofDSfNANUrVyGCs0Igb3HPYWw8liHOEoIZGHKmnA/exec";
 
-    // ✅ Only games that matter (your list)
+    // Current CFP matchups only; add later rounds when their teams are determined.
     const GAMES = [
-      { id: "cotton-bowl-2025-12-31", date: "Dec 31, 2025", bowl: "Cotton Bowl",
-        team1: "Miami (FL)", team2: "Ohio State", spread1: "+10", spread2: "-10", ouLine: "" },
-
-      { id: "orange-bowl-2026-01-01", date: "Jan 1, 2026", bowl: "Orange Bowl",
-        team1: "Oregon", team2: "Texas Tech", spread1: "-1.5", spread2: "+1.5", ouLine: "" },
-
-      { id: "rose-bowl-2026-01-01", date: "Jan 1, 2026", bowl: "Rose Bowl",
-        team1: "Alabama", team2: "Indiana", spread1: "+7", spread2: "-7", ouLine: "" },
-
-      { id: "sugar-bowl-2026-01-01", date: "Jan 1, 2026", bowl: "Sugar Bowl",
-        team1: "Ole Miss", team2: "UGA", spread1: "+7", spread2: "-7", ouLine: "" },
-
-      { id: "fiesta-bowl-2026-01-08", date: "Jan 8, 2026", bowl: "Fiesta Bowl",
-        team1: "Miami (FL)", team2: "Ole Miss", spread1: "-3.5", spread2: "+3.5", ouLine: "" },
-
-      { id: "peach-bowl-2026-01-09", date: "Jan 9, 2026", bowl: "Peach Bowl",
-        team1: "Oregon", team2: "Indiana", spread1: "+4", spread2: "-4", ouLine: "" },
-      
-      { id: "cfp-natty-2026-01-19", date: "Jan 19, 2026", bowl: "CFP National Championship",
-        team1: "Miami (FL)", team2: "Indiana", spread1: "+8.5", spread2: "-8.5", ouLine: "" }
+      { id: "cfp-first-round-indiana-byu-2026-12-18", date: "Dec 18, 2026", bowl: "CFP First Round", team1: "Indiana", team2: "BYU", spread1: "+1.5", spread2: "-1.5", ouLine: "43.5" },
+      { id: "cfp-first-round-iowa-tennessee-2026-12-19", date: "Dec 19, 2026", bowl: "CFP First Round", team1: "Iowa", team2: "Tennessee", spread1: "+4.5", spread2: "-4.5", ouLine: "37.5" },
+      { id: "cfp-first-round-boise-texas-2026-12-19", date: "Dec 19, 2026", bowl: "CFP First Round", team1: "Boise State", team2: "Texas", spread1: "+20.5", spread2: "-20.5", ouLine: "51.5" },
+      { id: "cfp-first-round-texas-tech-miami-2026-12-19", date: "Dec 19, 2026", bowl: "CFP First Round", team1: "Texas Tech", team2: "Miami", spread1: "+6.5", spread2: "-6.5", ouLine: "64.5" }
     ];
 
     const GAME_META = Object.fromEntries(GAMES.map(g => [g.id, g]));
@@ -136,17 +121,12 @@
     const elGridWrap = document.getElementById("ouGridWrap");
     const elGridStatus = document.getElementById("ouGridStatus");
 
-    // ✅ LOCK UNTIL: Dec 31, 2025 7:00 PM ET
-    const UNLOCK_AT_ET = new Date("2025-12-31T19:00:00-05:00").getTime();
+    // Unlock at the first remaining bowl kickoff.
+    const UNLOCK_AT_ET = new Date("2026-12-15T17:30:00-05:00").getTime();
     const UNLOCKED = () => Date.now() >= UNLOCK_AT_ET;
 
-    // ✅ Hide the “last 2” games until a DIFFERENT time (Jan 8, 2026 7:30 PM ET)
-    const FINAL_REVEAL_AT_ET = new Date("2026-01-19T19:30:00-05:00").getTime();
-
-    // Put the IDs of the games you want hidden until FINAL2_REVEAL_AT_ET
-    const FINAL_GAME_IDS = new Set([
-      "cfp-natty-2026-01-19"
-    ]);
+    const FINAL_REVEAL_AT_ET = new Date("2027-01-25T19:30:00-05:00").getTime();
+    const FINAL_GAME_IDS = new Set();
 
     function isGameRevealed(gid) {
       if (!FINAL_GAME_IDS.has(String(gid))) return true;
@@ -311,6 +291,7 @@
                 <th>
                   <div><strong>${escapeHtml(GAME_MATCHUP[gid] || gid)}</strong></div>
                   <div class="muted">${escapeHtml(g ? g.bowl : "")}</div>
+                  <div class="muted">Total line: ${escapeHtml(g ? g.ouLine : "—")}</div>
                   ${actualTxt}
                 </th>
               `;
