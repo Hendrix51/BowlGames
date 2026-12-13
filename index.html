@@ -6,6 +6,8 @@
   <title>Bowl Pick'em</title>
 
   <style>
+    [hidden] { display: none !important; }
+
     /* ---------- Background ---------- */
     html { height: 100%; }
 
@@ -217,7 +219,10 @@
           <a class="leaderboard-btn" href="board.html">Message Board</a>
         </div>
 
-        <div class="row" style="margin-top:12px;">
+        <p id="picksClosedNotice" class="small" hidden>
+          Picks are closed. The picks grid is now available on the <a href="leaderboard.html">spread leaderboard</a>.
+        </p>
+        <div id="entryControls" class="row" style="margin-top:12px;">
           <input id="name" class="nameSelect" list="participantNames" maxlength="80" autocomplete="off" placeholder="Your name" aria-label="Your name" required>
           <datalist id="participantNames"></datalist>
 
@@ -227,7 +232,7 @@
 
           <span id="status" class="small"></span>
         </div>
-        <p class="small">Your email is stored privately for your entry and is never shown on the leaderboard or message board.</p>
+        <p id="entryPrivacyNote" class="small">Your email is stored privately for your entry and is never shown on the leaderboard or message board.</p>
       </div>
     </div>
 
@@ -243,6 +248,7 @@
 
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzDZv4jHUdu7t7crWX4-3GToFzvHKofDSfNANUrVyGCs0Igb3HPYWw8liHOEoIZGHKmnA/exec";
+    const PICK_SUBMISSION_CUTOFF_ET = new Date("2026-12-18T11:00:00-05:00").getTime();
 
     // Confirmed 2026–27 matchups with current spread and total lines (CBS Sports).
     const GAMES = [
@@ -299,8 +305,22 @@
     const picks = {};   // gameId -> pickedTeam
     const ouPicks = {}; // gameId -> number
     let locked = false;
+    let picksClosed = false;
+    let closedUIApplied = false;
     let loadingSavedPicks = false;
     let savedPicksRequest = 0;
+
+    function updatePickSubmissionWindow_() {
+      if (Date.now() < PICK_SUBMISSION_CUTOFF_ET || closedUIApplied) return;
+      picksClosed = true;
+      closedUIApplied = true;
+      elName.disabled = true;
+      elEmail.disabled = true;
+      document.getElementById("entryControls").hidden = true;
+      document.getElementById("entryPrivacyNote").hidden = true;
+      document.getElementById("picksClosedNotice").hidden = false;
+      render();
+    }
 
     async function loadSeasonParticipants_() {
       try {
@@ -374,7 +394,7 @@
 
         // Spread listeners
         card.querySelectorAll(`input[name="${CSS.escape(groupName)}"]`).forEach(inp => {
-          inp.disabled = locked || Object.prototype.hasOwnProperty.call(picks, g.id);
+          inp.disabled = locked || picksClosed || Object.prototype.hasOwnProperty.call(picks, g.id);
           inp.addEventListener("change", e => {
             picks[g.id] = e.target.value;
             validate();
@@ -385,7 +405,7 @@
         const ouInput = card.querySelector(`#${CSS.escape(ouId)}`);
         if (ouInput) {
           if (ouPicks[g.id] !== undefined) ouInput.value = ouPicks[g.id];
-          ouInput.disabled = locked || Object.prototype.hasOwnProperty.call(ouPicks, g.id);
+          ouInput.disabled = locked || picksClosed || Object.prototype.hasOwnProperty.call(ouPicks, g.id);
 
           ouInput.addEventListener("input", (e) => {
             const v = e.target.value;
@@ -405,9 +425,10 @@
       const allOuFilled = GAMES.every(g => typeof ouPicks[g.id] === "number" && Number.isFinite(ouPicks[g.id]));
       const urlOk = SCRIPT_URL && SCRIPT_URL.startsWith("https://script.google.com/") && SCRIPT_URL.endsWith("/exec");
 
-      elBtn.disabled = locked || loadingSavedPicks || !(nameOk && emailOk && allPicked && allOuFilled && urlOk);
+      elBtn.disabled = picksClosed || locked || loadingSavedPicks || !(nameOk && emailOk && allPicked && allOuFilled && urlOk);
 
       elStatus.textContent =
+        picksClosed ? "Picks are closed; the picks grid is now unlocked." :
         !urlOk ? "Fix SCRIPT_URL (must end with /exec)." :
         !nameOk ? "Enter your name or choose an existing participant." :
         !emailOk ? "Enter a valid email address." :
@@ -421,8 +442,8 @@
 
     function setLocked(isLocked) {
       locked = isLocked;
-      elName.disabled = isLocked;
-      elEmail.disabled = isLocked;
+      elName.disabled = isLocked || picksClosed;
+      elEmail.disabled = isLocked || picksClosed;
       render();
     }
 
@@ -486,8 +507,14 @@
     elName.addEventListener("change", loadSavedPicks_);
     elEmail.addEventListener("change", loadSavedPicks_);
     loadSeasonParticipants_();
+    updatePickSubmissionWindow_();
+    setInterval(updatePickSubmissionWindow_, 15000);
 
     elBtn.addEventListener("click", async () => {
+      if (Date.now() >= PICK_SUBMISSION_CUTOFF_ET) {
+        updatePickSubmissionWindow_();
+        return;
+      }
       elBtn.disabled = true;
       elStatus.textContent = "Submitting…";
       elStatus.className = "small";

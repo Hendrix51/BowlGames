@@ -13,6 +13,7 @@
 const PICKS_SHEET = "Sheet1";
 const RESULTS_SHEET = "Results";
 const OU_RESULTS_SHEET = "OU_Results";
+const PICK_SUBMISSION_CUTOFF_MS = new Date("2026-12-18T11:00:00-05:00").getTime();
 
 // If a user is missing an O/U guess for a game that has an actual total,
 // they get penalized this many points (so blanks don’t “win”).
@@ -113,6 +114,9 @@ function doPost(e) {
     const action = String(body.action || "submit_picks").toLowerCase();
     if (action === "post_message") return postBoardMessage_(body);
     if (action === "get_my_picks") return getMyPicks_(body);
+    if (Date.now() >= PICK_SUBMISSION_CUTOFF_MS) {
+      return jsonResponse({ ok: false, error: "Pick submissions are closed. The picks grid is now unlocked." });
+    }
 
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const sheet = ss.getSheetByName(PICKS_SHEET);
