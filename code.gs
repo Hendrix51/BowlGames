@@ -18,6 +18,67 @@ const OU_RESULTS_SHEET = "OU_Results";
 // they get penalized this many points (so blanks don’t “win”).
 const MISSING_OU_PENALTY = 1000;
 
+// Match ESPN scoreboard events to the site's game IDs. Add future games here
+// as well as to the HTML game lists; the date in each ID is the local ET date.
+const RESULT_FEED_SCHEDULE_ = [
+  ["boca-raton-2026-12-18", "Florida Atlantic", "UConn", false],
+  ["gasparilla-2026-12-18", "Cincinnati", "Alabama", false],
+  ["cfp-first-round-indiana-byu-2026-12-18", "Indiana", "BYU", true],
+  ["cfp-first-round-iowa-tennessee-2026-12-19", "Iowa", "Tennessee", true],
+  ["cfp-first-round-boise-texas-2026-12-19", "Boise State", "Texas", true],
+  ["cfp-first-round-texas-tech-miami-2026-12-19", "Texas Tech", "Miami", true],
+  ["myrtle-beach-2026-12-21", "Middle Tennessee", "App State", false],
+  ["potato-2026-12-21", "Western Michigan", "Texas State", false],
+  ["puerto-rico-2026-12-22", "Delaware", "Miami (OH)", false],
+  ["cure-2026-12-22", "Toledo", "Georgia Southern", false],
+  ["independence-2026-12-22", "Arizona State", "Washington", false],
+  ["new-orleans-2026-12-23", "Louisiana", "Jacksonville State", false],
+  ["armed-forces-2026-12-23", "UTSA", "Air Force", false],
+  ["poinsettia-2026-12-23", "Stanford", "Oregon State", false],
+  ["frisco-2026-12-23", "New Mexico", "Liberty", false],
+  ["new-mexico-2026-12-24", "Tulane", "Wyoming", false],
+  ["hawaii-2026-12-24", "San Diego State", "UNLV", false],
+  ["pinstripe-2026-12-26", "Northwestern", "Virginia", false],
+  ["fenway-2026-12-26", "Pittsburgh", "James Madison", false],
+  ["mayo-2026-12-26", "Illinois", "North Carolina", false],
+  ["68-ventures-2026-12-26", "Central Michigan", "Marshall", false],
+  ["cactus-2026-12-26", "Minnesota", "UCF", false],
+  ["military-2026-12-28", "Army", "Virginia Tech", false],
+  ["holiday-2026-12-28", "Duke", "Arizona", false],
+  ["birmingham-2026-12-29", "East Carolina", "South Carolina", false],
+  ["poptarts-2026-12-29", "Oklahoma State", "Clemson", false],
+  ["alamo-2026-12-29", "Houston", "Oregon", false],
+  ["gator-2026-12-30", "Louisville", "Auburn", false],
+  ["music-city-2026-12-30", "Penn State", "Kentucky", false],
+  ["reliaquest-2026-12-31", "Nebraska", "Florida", false],
+  ["sun-2026-12-31", "SMU", "UCLA", false],
+  ["las-vegas-2026-12-31", "Ole Miss", "USC", false],
+  ["texas-2026-12-31", "Baylor", "Missouri", false],
+  ["citrus-2027-01-02", "Wisconsin", "Oklahoma", false],
+  ["first-responder-2027-01-02", "Memphis", "Louisiana Tech", false],
+  ["arizona-2027-01-02", "Ohio", "North Dakota State", false],
+  ["liberty-2027-01-02", "Iowa State", "LSU", false]
+];
+
+const RESULT_FEED_TEAM_ALIASES_ = {
+  "Florida Atlantic": ["FAU", "Florida Atlantic Owls"],
+  "UConn": ["Connecticut", "UConn Huskies"],
+  "App State": ["Appalachian State", "Appalachian State Mountaineers"],
+  "Miami (OH)": ["Miami OH", "Miami Ohio", "Miami RedHawks", "Miami (OH) RedHawks"],
+  "Miami": ["Miami Hurricanes"],
+  "San Diego State": ["SDSU", "San Diego State Aztecs"],
+  "North Carolina": ["UNC", "North Carolina Tar Heels"],
+  "Louisiana": ["Louisiana-Lafayette", "ULL", "Louisiana Ragin' Cajuns"],
+  "Louisiana Tech": ["LA Tech", "Louisiana Tech Bulldogs"],
+  "Pittsburgh": ["Pitt", "Pittsburgh Panthers"],
+  "North Dakota State": ["NDSU", "North Dakota State Bison"],
+  "UCF": ["Central Florida", "UCF Knights"],
+  "Ole Miss": ["Mississippi", "Ole Miss Rebels"],
+  "USC": ["Southern California", "USC Trojans"],
+  "LSU": ["Louisiana State", "LSU Tigers"],
+  "Ohio": ["Ohio Bobcats"]
+};
+
 // If true, normalize game IDs to lowercase on read/write to avoid case-mismatch bugs.
 const NORMALIZE_GAME_IDS = true;
 
@@ -26,13 +87,12 @@ function isCurrentSeasonGameId_(gameId) {
   return /-(2026-12-(1[89]|2\d|3[01])|2027-01-(0[1-9]|[12]\d|3[01]))$/.test(normId_(gameId));
 }
 
-function filterCurrentSeasonPicks_(pickObj, playoffOnly) {
+function filterCurrentSeasonPicks_(pickObj) {
   const current = {};
   const normalized = normalizePickKeys_(pickObj || {});
   for (const gameId in normalized) {
     if (!Object.prototype.hasOwnProperty.call(normalized, gameId)) continue;
     if (!isCurrentSeasonGameId_(gameId)) continue;
-    if (playoffOnly && !gameId.startsWith("cfp-")) continue;
     current[gameId] = normalized[gameId];
   }
   return current;
@@ -47,8 +107,8 @@ function clearPriorSeasonEntries() {
   const ouResultsSheet = ss.getSheetByName(OU_RESULTS_SHEET);
 
   const removedPicks = picksSheet ? cleanPriorSeasonPicks_(picksSheet) : 0;
-  const removedResults = resultsSheet ? cleanPriorSeasonResults_(resultsSheet, false) : 0;
-  const removedOUTotals = ouResultsSheet ? cleanPriorSeasonResults_(ouResultsSheet, true) : 0;
+  const removedResults = resultsSheet ? cleanPriorSeasonResults_(resultsSheet) : 0;
+  const removedOUTotals = ouResultsSheet ? cleanPriorSeasonResults_(ouResultsSheet) : 0;
   const summary = `Cleaned picks to Dec. 18 onward; removed ${removedPicks} rows with no eligible picks, ${removedResults} ineligible spread results, and ${removedOUTotals} ineligible O/U results.`;
   Logger.log(summary);
   return summary;
@@ -66,8 +126,8 @@ function cleanPriorSeasonPicks_(sheet) {
     let picks = {}, ouPicks = {};
     try { picks = JSON.parse(row[2] || "{}"); } catch (_) {}
     try { ouPicks = JSON.parse(row[3] || "{}"); } catch (_) {}
-    picks = filterCurrentSeasonPicks_(picks, false);
-    ouPicks = filterCurrentSeasonPicks_(ouPicks, true);
+    picks = filterCurrentSeasonPicks_(picks);
+    ouPicks = filterCurrentSeasonPicks_(ouPicks);
 
     if (!Object.keys(picks).length && !Object.keys(ouPicks).length) {
       removed++;
@@ -84,7 +144,7 @@ function cleanPriorSeasonPicks_(sheet) {
   return removed;
 }
 
-function cleanPriorSeasonResults_(sheet, playoffOnly) {
+function cleanPriorSeasonResults_(sheet) {
   const lastRow = sheet.getLastRow();
   if (lastRow < 2) return 0;
   const values = sheet.getRange(1, 1, lastRow, 2).getValues();
@@ -94,7 +154,7 @@ function cleanPriorSeasonResults_(sheet, playoffOnly) {
   for (let i = 1; i < values.length; i++) {
     const row = values[i];
     const gameId = normId_(row[0]);
-    const keep = gameId && isCurrentSeasonGameId_(gameId) && (!playoffOnly || gameId.startsWith("cfp-"));
+    const keep = gameId && isCurrentSeasonGameId_(gameId);
     if (keep) output.push(row);
     else removed++;
   }
@@ -102,6 +162,129 @@ function cleanPriorSeasonResults_(sheet, playoffOnly) {
   sheet.getRange(1, 1, lastRow, 2).clearContent();
   sheet.getRange(1, 1, output.length, 2).setValues(output);
   return removed;
+}
+
+// Run once from Apps Script to perform an initial sync and install a
+// 15-minute trigger. The trigger runs as the account that installs it.
+function installResultsFeed() {
+  ScriptApp.getProjectTriggers()
+    .filter(trigger => trigger.getHandlerFunction() === "syncFinalGameResults")
+    .forEach(trigger => ScriptApp.deleteTrigger(trigger));
+  ScriptApp.newTrigger("syncFinalGameResults").timeBased().everyMinutes(15).create();
+  return syncFinalGameResults();
+}
+
+function syncFinalGameResults() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(1000)) return "A results sync is already running.";
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const results = ensureFeedSheet_(ss, RESULTS_SHEET, "winner", RESULT_FEED_SCHEDULE_);
+    const ouResults = ensureFeedSheet_(ss, OU_RESULTS_SHEET, "total_score", RESULT_FEED_SCHEDULE_);
+    const gamesByDate = {};
+    RESULT_FEED_SCHEDULE_.forEach(row => {
+      const match = row[0].match(/-(\d{4}-\d{2}-\d{2})$/);
+      if (!match || !isCurrentSeasonGameId_(row[0])) return;
+      (gamesByDate[match[1]] || (gamesByDate[match[1]] = [])).push({
+        id: normId_(row[0]), team1: row[1], team2: row[2]
+      });
+    });
+
+    let winnerUpdates = 0, totalUpdates = 0, unmatchedFinals = 0;
+    const errors = [];
+    Object.keys(gamesByDate).sort().forEach(date => {
+      const compactDate = date.replace(/-/g, "");
+      const url = `https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=${compactDate}&seasontype=3&limit=500`;
+      try {
+        const response = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+        if (response.getResponseCode() !== 200) throw new Error(`HTTP ${response.getResponseCode()}`);
+        const payload = JSON.parse(response.getContentText());
+        const events = payload.events || [];
+
+        events.forEach(event => {
+          const competition = event.competitions && event.competitions[0];
+          const competitors = competition && competition.competitors || [];
+          if (competitors.length < 2) return;
+          const game = gamesByDate[date].find(candidate =>
+            competitors.some(c => feedTeamMatches_(candidate.team1, c.team)) &&
+            competitors.some(c => feedTeamMatches_(candidate.team2, c.team)));
+          if (!game) return;
+
+          const completed = Boolean(event.status && event.status.type && event.status.type.completed);
+          if (!completed) return;
+          const team1 = competitors.find(c => feedTeamMatches_(game.team1, c.team));
+          const team2 = competitors.find(c => feedTeamMatches_(game.team2, c.team));
+          const score1 = Number(team1 && team1.score);
+          const score2 = Number(team2 && team2.score);
+          if (!Number.isFinite(score1) || !Number.isFinite(score2) || score1 === score2) {
+            unmatchedFinals++;
+            Logger.log(`Skipped final event with unusable scores: ${event.name || event.id}`);
+            return;
+          }
+
+          const winner = score1 > score2 ? game.team1 : game.team2;
+          const winnerRow = results.rowById[game.id];
+          if (String(results.sheet.getRange(winnerRow, 2).getValue() || "") !== winner) {
+            results.sheet.getRange(winnerRow, 2).setValue(winner);
+            winnerUpdates++;
+          }
+
+          const ouRow = ouResults.rowById[game.id];
+          const total = score1 + score2;
+          if (Number(ouResults.sheet.getRange(ouRow, 2).getValue()) !== total) {
+            ouResults.sheet.getRange(ouRow, 2).setValue(total);
+            totalUpdates++;
+          }
+        });
+      } catch (error) {
+        errors.push(`${date}: ${error.message}`);
+        Logger.log(`Results feed error for ${date}: ${error}`);
+      }
+    });
+
+    const summary = `Results feed updated ${winnerUpdates} winners and ${totalUpdates} totals; skipped ${unmatchedFinals} final events with unusable scores.` +
+      (errors.length ? ` Feed errors: ${errors.join("; ")}` : "");
+    Logger.log(summary);
+    return summary;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function ensureFeedSheet_(ss, sheetName, valueHeader, schedule) {
+  let sheet = ss.getSheetByName(sheetName);
+  if (!sheet) sheet = ss.insertSheet(sheetName);
+  if (!sheet.getRange(1, 1).getValue()) sheet.getRange(1, 1, 1, 2).setValues([["game_id", valueHeader]]);
+
+  const lastRow = sheet.getLastRow();
+  const ids = lastRow > 1 ? sheet.getRange(2, 1, lastRow - 1, 1).getValues() : [];
+  const rowById = {};
+  ids.forEach((row, i) => {
+    const id = normId_(row[0]);
+    if (id) rowById[id] = i + 2;
+  });
+  schedule.forEach(game => {
+    const id = normId_(game[0]);
+    if (rowById[id]) return;
+    sheet.appendRow([id, ""]);
+    rowById[id] = sheet.getLastRow();
+  });
+  return { sheet, rowById };
+}
+
+function feedTeamMatches_(expectedName, espnTeam) {
+  if (!espnTeam) return false;
+  const aliases = [expectedName].concat(RESULT_FEED_TEAM_ALIASES_[expectedName] || []);
+  const teamFields = [
+    espnTeam.shortDisplayName, espnTeam.location, espnTeam.displayName,
+    espnTeam.name, espnTeam.abbreviation
+  ].filter(Boolean).map(normalizeFeedTeamName_);
+  return aliases.some(alias => teamFields.includes(normalizeFeedTeamName_(alias)));
+}
+
+function normalizeFeedTeamName_(name) {
+  return String(name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 
 /* ------------------------- HTTP Entrypoints ------------------------- */
@@ -194,8 +377,8 @@ function getSeasonParticipants_() {
     let picks = {}, ouPicks = {};
     try { picks = JSON.parse(row[2] || "{}"); } catch (_) {}
     try { ouPicks = JSON.parse(row[3] || "{}"); } catch (_) {}
-    const hasCurrentEntry = Object.keys(filterCurrentSeasonPicks_(picks, false)).length ||
-      Object.keys(filterCurrentSeasonPicks_(ouPicks, true)).length;
+    const hasCurrentEntry = Object.keys(filterCurrentSeasonPicks_(picks)).length ||
+      Object.keys(filterCurrentSeasonPicks_(ouPicks)).length;
     if (hasCurrentEntry) namesByKey[name.toLowerCase()] = name;
   }
 
@@ -343,7 +526,7 @@ function getLeaderboard_() {
 
     let picksObj;
     try { picksObj = JSON.parse(jsonStr); } catch { continue; }
-    picksObj = filterCurrentSeasonPicks_(picksObj, false);
+    picksObj = filterCurrentSeasonPicks_(picksObj);
     if (!Object.keys(picksObj).length) continue;
 
     const t = tsVal instanceof Date ? tsVal.getTime() : new Date(tsVal).getTime();
@@ -431,7 +614,7 @@ function getOULeaderboard_() {
   const totals = {};
   for (let i = 1; i < ouRes.length; i++) {
     const gidRaw = ouRes[i][0];
-    if (!gidRaw || !isCurrentSeasonGameId_(gidRaw) || !normId_(gidRaw).startsWith("cfp-")) continue;
+    if (!gidRaw || !isCurrentSeasonGameId_(gidRaw)) continue;
     const gid = normId_(gidRaw);
 
     const total = ouRes[i][1];
@@ -451,7 +634,7 @@ function getOULeaderboard_() {
 
     let ouObj;
     try { ouObj = JSON.parse(ouJson); } catch { continue; }
-    ouObj = filterCurrentSeasonPicks_(ouObj, true);
+    ouObj = filterCurrentSeasonPicks_(ouObj);
     if (!Object.keys(ouObj).length) continue;
 
     const t = tsVal instanceof Date ? tsVal.getTime() : new Date(tsVal).getTime();
@@ -499,7 +682,7 @@ function getOUGrid_() {
   const totals = {};
   for (let i = 1; i < ouRes.length; i++) {
     const gidRaw = ouRes[i][0];
-    if (!gidRaw || !isCurrentSeasonGameId_(gidRaw) || !normId_(gidRaw).startsWith("cfp-")) continue;
+    if (!gidRaw || !isCurrentSeasonGameId_(gidRaw)) continue;
     const gid = normId_(gidRaw);
     gameIds.push(gid);
 
@@ -518,7 +701,7 @@ function getOUGrid_() {
 
     let ouObj;
     try { ouObj = JSON.parse(ouJson); } catch { continue; }
-    ouObj = filterCurrentSeasonPicks_(ouObj, true);
+    ouObj = filterCurrentSeasonPicks_(ouObj);
     if (!Object.keys(ouObj).length) continue;
 
     const t = tsVal instanceof Date ? tsVal.getTime() : new Date(tsVal).getTime();
@@ -529,7 +712,7 @@ function getOUGrid_() {
   }
 
   const users = Object.keys(userOUPicks)
-    .filter(name => Object.keys(userOUPicks[name] || {}).some(gameId => isCurrentSeasonGameId_(gameId) && gameId.startsWith("cfp-")))
+    .filter(name => Object.keys(userOUPicks[name] || {}).some(isCurrentSeasonGameId_))
     .sort((a, b) => a.localeCompare(b));
 
   return jsonResponse({ ok: true, gameIds, totals, users, userOUPicks });
