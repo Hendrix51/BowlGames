@@ -170,13 +170,38 @@ function doGet(e) {
   if (action === "ou_leaderboard") return getOULeaderboard_();
   if (action === "ou_grid") return getOUGrid_();
   if (action === "board") return getBoardMessages_();
+  if (action === "participants") return getSeasonParticipants_();
 
   return jsonResponse({
     ok: true,
     message:
       "Endpoint live. Use POST to submit picks. GET actions: " +
-      "?action=leaderboard, ?action=picks, ?action=ou_leaderboard, ?action=ou_grid, ?action=board"
+      "?action=leaderboard, ?action=picks, ?action=ou_leaderboard, ?action=ou_grid, ?action=board, ?action=participants"
   });
+}
+
+function getSeasonParticipants_() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(PICKS_SHEET);
+  if (!sheet) return jsonResponse({ ok: false, error: "Picks sheet not found" });
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return jsonResponse({ ok: true, participants: [] });
+
+  const rows = sheet.getRange(2, 1, lastRow - 1, 4).getValues();
+  const namesByKey = {};
+  for (const row of rows) {
+    const name = String(row[1] || "").trim();
+    if (!name) continue;
+
+    let picks = {}, ouPicks = {};
+    try { picks = JSON.parse(row[2] || "{}"); } catch (_) {}
+    try { ouPicks = JSON.parse(row[3] || "{}"); } catch (_) {}
+    const hasCurrentEntry = Object.keys(filterCurrentSeasonPicks_(picks, false)).length ||
+      Object.keys(filterCurrentSeasonPicks_(ouPicks, true)).length;
+    if (hasCurrentEntry) namesByKey[name.toLowerCase()] = name;
+  }
+
+  const participants = Object.values(namesByKey).sort((a, b) => a.localeCompare(b));
+  return jsonResponse({ ok: true, participants });
 }
 
 function getLatestSubmission_(sheet, name) {

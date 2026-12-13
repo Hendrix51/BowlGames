@@ -187,27 +187,8 @@
         </div>
 
         <div class="row" style="margin-top:12px;">
-          <select id="name" class="nameSelect">
-            <option value="" selected disabled>Select your name…</option>
-            <option>Josh</option>
-            <option>James</option>
-            <option>Tyler Clarke</option>
-            <option>Max Fihma</option>
-            <option>Maxwell</option>
-            <option>Jeff &amp; Krissy</option>
-            <option>Aaron B</option>
-            <option>Charlie Ben-Ami</option>
-            <option>Billy A</option>
-            <option>Raf</option>
-            <option>Jack Powers</option>
-            <option>Andy Barnett</option>
-            <option>Chris Barnett</option>
-            <option>Austin Belcher</option>
-            <option>Holly and Ellie</option>
-            <option>Martig</option>
-            <option>Harold</option>
-            <option>olivermichaud</option>
-          </select>
+          <input id="name" class="nameSelect" list="participantNames" maxlength="80" autocomplete="off" placeholder="Your name" aria-label="Your name" required>
+          <datalist id="participantNames"></datalist>
 
           <input id="email" class="emailInput" type="email" autocomplete="email" placeholder="Email address" aria-label="Email address" required>
 
@@ -278,6 +259,7 @@
 
     const elGames = document.getElementById("games");
     const elName = document.getElementById("name");
+    const elParticipantNames = document.getElementById("participantNames");
     const elEmail = document.getElementById("email");
     const elBtn = document.getElementById("submitBtn");
     const elStatus = document.getElementById("status");
@@ -291,6 +273,21 @@
     let locked = false;
     let loadingSavedPicks = false;
     let savedPicksRequest = 0;
+
+    async function loadSeasonParticipants_() {
+      try {
+        const response = await fetch(SCRIPT_URL + "?action=participants", { method: "GET" });
+        const data = await response.json();
+        if (!data.ok) throw new Error(data.error || "Could not load participants");
+        elParticipantNames.replaceChildren(...(data.participants || []).map(name => {
+          const option = document.createElement("option");
+          option.value = name;
+          return option;
+        }));
+      } catch (error) {
+        console.warn("Could not load current-season participant suggestions:", error);
+      }
+    }
 
     function escapeHtml(s) {
       return String(s ?? "").replace(/[&<>"']/g, c => ({
@@ -383,7 +380,7 @@
 
       elStatus.textContent =
         !urlOk ? "Fix SCRIPT_URL (must end with /exec)." :
-        !nameOk ? "Select your name." :
+        !nameOk ? "Enter your name or choose an existing participant." :
         !emailOk ? "Enter a valid email address." :
         loadingSavedPicks ? "Loading your saved picks…" :
         !allPicked ? "Pick every game." :
@@ -459,6 +456,7 @@
 
     elName.addEventListener("change", loadSavedPicks_);
     elEmail.addEventListener("change", loadSavedPicks_);
+    loadSeasonParticipants_();
 
     elBtn.addEventListener("click", async () => {
       elBtn.disabled = true;
