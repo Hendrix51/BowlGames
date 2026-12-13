@@ -114,6 +114,22 @@
       .swipeHint { display: block; }
     }
 
+    @media (max-width: 600px) {
+      .wrap { padding: 12px; }
+      .card { padding: 14px; }
+      .topnav { display: grid; grid-template-columns: 1fr; gap: 8px; }
+      .topnav a.btn { min-height: 44px; display: flex; align-items: center; justify-content: center; }
+      .tabs {
+        position: static;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        padding: 8px 0;
+        backdrop-filter: none;
+      }
+      .tabbtn { min-height: 48px; padding: 10px 8px; touch-action: manipulation; }
+    }
+
     .picksGrid {
       width: 100%;
       border-collapse: collapse;
@@ -189,9 +205,9 @@
         <a class="btn" href="board.html">Message Board</a>
       </div>
 
-      <div class="tabs">
-        <button id="tabLeaderboard" class="tabbtn active">Leaderboard</button>
-        <button id="tabPicks" class="tabbtn">Picks Grid</button>
+      <div class="tabs" role="tablist" aria-label="Leaderboard views">
+        <button type="button" id="tabLeaderboard" class="tabbtn active" role="tab" aria-controls="viewLeaderboard" aria-selected="true">Leaderboard</button>
+        <button type="button" id="tabPicks" class="tabbtn" role="tab" aria-controls="viewPicks" aria-selected="false">Picks Grid</button>
       </div>
 
       <!-- Leaderboard view -->
@@ -294,6 +310,8 @@
       const isL = which === "leaderboard";
       tL.classList.toggle("active", isL);
       tP.classList.toggle("active", !isL);
+      tL.setAttribute("aria-selected", String(isL));
+      tP.setAttribute("aria-selected", String(!isL));
       vL.style.display = isL ? "" : "none";
       vP.style.display = isL ? "none" : "";
 
@@ -322,33 +340,46 @@
     }
 
     async function loadLeaderboard() {
-      const res = await fetch(`${SCRIPT_URL}?action=leaderboard`);
-      const data = await res.json();
+      const status = document.getElementById("status");
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=leaderboard`);
+        if (!res.ok) throw new Error(`Request failed (${res.status})`);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "Leaderboard is unavailable.");
 
-      if (!data.ok) {
-        document.getElementById("status").textContent = data.error || "Failed to load";
-        return;
+        document.getElementById("rows").innerHTML =
+          (data.rows || []).map((r, i) => `
+            <tr>
+              <td>${i + 1}</td>
+              <td>${escapeHtml(r.name)}</td>
+              <td class="wins">${r.wins}</td>
+            </tr>
+          `).join("");
+
+        status.style.display = data.rows && data.rows.length ? "none" : "";
+        status.textContent = data.rows && data.rows.length ? "" : "No picks have been scored yet.";
+        document.getElementById("tbl").style.display = data.rows && data.rows.length ? "" : "none";
+      } catch (error) {
+        status.style.display = "";
+        status.textContent = `Could not load the leaderboard: ${error.message}`;
+        status.setAttribute("role", "status");
       }
-
-      document.getElementById("rows").innerHTML =
-        data.rows.map((r, i) => `
-          <tr>
-            <td>${i + 1}</td>
-            <td>${escapeHtml(r.name)}</td>
-            <td class="wins">${r.wins}</td>
-          </tr>
-        `).join("");
-
-      document.getElementById("status").style.display = "none";
-      document.getElementById("tbl").style.display = "";
     }
 
     async function loadPicksGrid() {
       const picksStatus = document.getElementById("picksStatus");
       const grid = document.getElementById("picksGrid");
 
-      const res = await fetch(`${SCRIPT_URL}?action=picks`);
-      const data = await res.json();
+      let res, data;
+      try {
+        res = await fetch(`${SCRIPT_URL}?action=picks`);
+        if (!res.ok) throw new Error(`Request failed (${res.status})`);
+        data = await res.json();
+      } catch (error) {
+        picksLoaded = false;
+        picksStatus.textContent = `Could not load picks: ${error.message}`;
+        return;
+      }
 
       if (!data.ok) {
         picksStatus.textContent = data.error || "Failed to load picks";
