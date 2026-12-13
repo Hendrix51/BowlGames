@@ -348,7 +348,7 @@
       if (!UNLOCKED()) {
         applyLockedUI_();
 
-        // Optional: auto-check unlock every 30s so you don't have to refresh right at 7pm
+        // Recheck every 30 seconds so the page unlocks without a manual refresh.
         const timer = setInterval(() => {
           if (UNLOCKED()) {
             clearInterval(timer);
