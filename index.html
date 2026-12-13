@@ -80,7 +80,29 @@
     .meta { font-size: 13px; opacity: .75; }
     .teams { font-size: 16px; font-weight: 700; }
 
-    .pickRow { display: flex; gap: 16px; flex-wrap: wrap; }
+    .pickRow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .pickRow label {
+      min-height: 48px;
+      box-sizing: border-box;
+      padding: 10px 12px;
+      border: 1px solid #d6d9e0;
+      border-radius: 12px;
+      background: #fff;
+      font-weight: 650;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+    .pickRow label:has(input:checked) {
+      border-color: #176b43;
+      background: #eaf5ee;
+      box-shadow: 0 0 0 2px rgba(23,107,67,.12);
+    }
+    .pickRow input[type="radio"] {
+      width: 20px;
+      height: 20px;
+      flex: 0 0 auto;
+      accent-color: #176b43;
+    }
     label { display: flex; align-items: center; gap: 8px; }
 
     .ok { color: #0a7a2f; font-weight: 700; }
@@ -160,6 +182,20 @@
       background: rgba(0,0,0,0.06);
       font-size: 12px;
       font-weight: 700;
+    }
+
+    @media (max-width: 600px) {
+      .wrap { padding: 12px; }
+      .sticky {
+        position: static;
+        padding-top: 0;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+      }
+      .card { padding: 14px; }
+      .pickRow { grid-template-columns: 1fr; gap: 8px; }
+      .pickRow label { min-height: 54px; }
+      .teams { font-size: 17px; line-height: 1.35; }
     }
   </style>
 </head>
@@ -307,6 +343,7 @@
         card.innerHTML = `
           <div class="meta">${escapeHtml(g.date)} - ${escapeHtml(g.bowl)}</div>
           <div class="teams">${escapeHtml(g.team1)} vs ${escapeHtml(g.team2)}</div>
+          <div class="small">Choose the team you think will win:</div>
 
           <div class="pickRow">
             <label>
