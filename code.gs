@@ -13,7 +13,13 @@
 const PICKS_SHEET = "Sheet1";
 const RESULTS_SHEET = "Results";
 const OU_RESULTS_SHEET = "OU_Results";
-const PICK_SUBMISSION_CUTOFF_MS = new Date("2026-12-18T11:00:00-05:00").getTime();
+const PICK_SUBMISSION_CUTOFF_MS = new Date("2026-12-30T19:25:00-05:00").getTime();
+const NEXT_ROUND_GAME_IDS = [
+  "cfp-quarterfinal-miami-utah-2026-12-30",
+  "cfp-quarterfinal-iowa-notre-dame-2027-01-01",
+  "cfp-quarterfinal-byu-georgia-2027-01-01",
+  "cfp-quarterfinal-texas-wake-forest-2027-01-01"
+];
 
 // If a user is missing an O/U guess for a game that has an actual total,
 // they get penalized this many points (so blanks don’t “win”).
@@ -390,6 +396,7 @@ function getPicksGrid_() {
     const win = results[i][1];
     if (win) winners[gid] = String(win);
   }
+  NEXT_ROUND_GAME_IDS.forEach(gid => { if (!gameIds.includes(gid)) gameIds.push(gid); });
 
   const latestTs = {};
   const userPicks = {};
@@ -509,6 +516,7 @@ function getOUGrid_() {
     const total = ouRes[i][1];
     if (total !== "" && total != null && !isNaN(Number(total))) totals[gid] = Number(total);
   }
+  NEXT_ROUND_GAME_IDS.forEach(gid => { if (!gameIds.includes(gid)) gameIds.push(gid); });
 
   // Latest OU picks per user
   const latestTs = {};

@@ -22,7 +22,7 @@
 - A participant must use the same name and email to load their saved picks or post on the message board.
 - The backend rejects changes to a pick or total that is already saved. When new games are added to the site, participants can load their saved picks and submit picks for the newly added games.
 - Total-points predictions cover every listed bowl and playoff game, not only CFP games.
-- Pick submissions close at Dec. 18, 2026, 11:00 AM ET, when the picks grid unlocks. The page hides the submission controls and Apps Script rejects later submissions.
+- Quarterfinal pick submissions close Dec. 30, 2026, at 7:25 PM ET, five minutes before the first quarterfinal kickoff. The page hides the submission controls and Apps Script rejects later submissions.
 - Message-board posts go in a `Message_Board` sheet, which the script creates on the first board request. Public posts show the participant’s name, time, and message; they do not show email.
 - `Results` stores game IDs and winners. `OU_Results` stores game IDs and combined final scores for all listed games.
 
@@ -49,6 +49,6 @@ The Google Drive connector is currently disabled by the ChatGPT workspace policy
 
 ## Important notes
 
-- Odds and totals on the picks page are a snapshot from CBS Sports/FanDuel. Update those values in the game objects when refreshing lines or adding games.
+- Odds and totals on the picks page are a snapshot from CBS Sports. The quarterfinal picks are displayed on the entry page while all listed games remain on the leaderboard pages. Apps Script merges quarterfinal picks into existing entries and prevents changes to already submitted game picks.
 - Email is collected but not verified as account ownership. The backend binds a name to the first email saved for it and prevents later pick edits, but email verification would be needed for stronger identity checks.
 - The season filter in `code.gs` currently recognizes IDs ending in dates from December 2026 or January 2027. Update `isCurrentSeasonGameId_` for a future season.

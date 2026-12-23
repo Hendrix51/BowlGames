@@ -208,8 +208,8 @@
       <div class="card">
         <h1>College Football Bowl Pick’em 2026–27</h1>
         <p class="sub">Pick a team for each game and enter a total points prediction, then submit.</p>
-        <p class="sub"><strong>Picks deadline:</strong> Dec. 18 at 11:00 AM ET. Submissions close when the picks grid unlocks.</p>
-        <p class="sub">Odds: <a href="https://www.cbssports.com/college-football/news/college-football-bowl-games-odds-2026-27/" target="_blank" rel="noopener">CBS Sports</a> (FanDuel lines, checked Dec. 13, 2026).</p>
+        <p class="sub"><strong>Picks deadline:</strong> Dec. 30 at 7:25 PM ET (five minutes before the first quarterfinal kickoff).</p>
+        <p class="sub">Odds: <a href="https://www.cbssports.com/college-football/news/college-football-playoff-odds-2026-quarterfinals-bowl-games/" target="_blank" rel="noopener">CBS Sports</a> (lines checked Dec. 20, 2026).</p>
         <p class="sub"><strong>Payouts</strong><br>
           Spread Pool: 1st $192 · 2nd $80 · 3rd $48<br>
           Total Points Pool: 1st $80 · 2nd $20
@@ -252,47 +252,14 @@
 
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzDZv4jHUdu7t7crWX4-3GToFzvHKofDSfNANUrVyGCs0Igb3HPYWw8liHOEoIZGHKmnA/exec";
-    const PICK_SUBMISSION_CUTOFF_ET = new Date("2026-12-18T11:00:00-05:00").getTime();
+    const PICK_SUBMISSION_CUTOFF_ET = new Date("2026-12-30T19:25:00-05:00").getTime();
 
     // Confirmed 2026–27 matchups with current spread and total lines (CBS Sports).
     const GAMES = [
-      { id: "boca-raton-2026-12-18", date: "Dec 18, 2026", bowl: "CURE Auto Insurance Boca Raton Bowl", team1: "Florida Atlantic", team2: "UConn", spread1: "+3.5", spread2: "-3.5", ouLine: "65.5" },
-      { id: "gasparilla-2026-12-18", date: "Dec 18, 2026", bowl: "Union Home Mortgage Gasparilla Bowl", team1: "Cincinnati", team2: "Alabama", spread1: "+13.5", spread2: "-13.5", ouLine: "54.5" },
-      { id: "cfp-first-round-indiana-byu-2026-12-18", date: "Dec 18, 2026", bowl: "CFP First Round", team1: "Indiana", team2: "BYU", spread1: "+1.5", spread2: "-1.5", ouLine: "43.5" },
-      { id: "cfp-first-round-iowa-tennessee-2026-12-19", date: "Dec 19, 2026", bowl: "CFP First Round", team1: "Iowa", team2: "Tennessee", spread1: "+4.5", spread2: "-4.5", ouLine: "37.5" },
-      { id: "cfp-first-round-boise-texas-2026-12-19", date: "Dec 19, 2026", bowl: "CFP First Round", team1: "Boise State", team2: "Texas", spread1: "+20.5", spread2: "-20.5", ouLine: "51.5" },
-      { id: "cfp-first-round-texas-tech-miami-2026-12-19", date: "Dec 19, 2026", bowl: "CFP First Round", team1: "Texas Tech", team2: "Miami", spread1: "+6.5", spread2: "-6.5", ouLine: "64.5" },
-      { id: "myrtle-beach-2026-12-21", date: "Dec 21, 2026", bowl: "Myrtle Beach Bowl", team1: "Middle Tennessee", team2: "App State", spread1: "+3.5", spread2: "-3.5", ouLine: "52.5" },
-      { id: "potato-2026-12-21", date: "Dec 21, 2026", bowl: "Famous Idaho Potato Bowl", team1: "Western Michigan", team2: "Texas State", spread1: "+7.5", spread2: "-7.5", ouLine: "55.5" },
-      { id: "puerto-rico-2026-12-22", date: "Dec 22, 2026", bowl: "Puerto Rico Bowl", team1: "Delaware", team2: "Miami (OH)", spread1: "+2.5", spread2: "-2.5", ouLine: "55.5" },
-      { id: "cure-2026-12-22", date: "Dec 22, 2026", bowl: "StaffDNA Cure Bowl", team1: "Toledo", team2: "Georgia Southern", spread1: "+6.5", spread2: "-6.5", ouLine: "51.5" },
-      { id: "independence-2026-12-22", date: "Dec 22, 2026", bowl: "Independence Bowl", team1: "Arizona State", team2: "Washington", spread1: "+3.5", spread2: "-3.5", ouLine: "50.5" },
-      { id: "new-orleans-2026-12-23", date: "Dec 23, 2026", bowl: "New Orleans Bowl", team1: "Louisiana", team2: "Jacksonville State", spread1: "+1.5", spread2: "-1.5", ouLine: "51.5" },
-      { id: "armed-forces-2026-12-23", date: "Dec 23, 2026", bowl: "Lockheed Martin Armed Forces Bowl", team1: "UTSA", team2: "Air Force", spread1: "+6.5", spread2: "-6.5", ouLine: "53.5" },
-      { id: "poinsettia-2026-12-23", date: "Dec 23, 2026", bowl: "Poinsettia Bowl", team1: "Stanford", team2: "Oregon State", spread1: "+1.5", spread2: "-1.5", ouLine: "65.5" },
-      { id: "frisco-2026-12-23", date: "Dec 23, 2026", bowl: "Frisco Bowl", team1: "New Mexico", team2: "Liberty", spread1: "+2.5", spread2: "-2.5", ouLine: "41.5" },
-      { id: "new-mexico-2026-12-24", date: "Dec 24, 2026", bowl: "Isleta New Mexico Bowl", team1: "Tulane", team2: "Wyoming", spread1: "+3.5", spread2: "-3.5", ouLine: "45.5" },
-      { id: "hawaii-2026-12-24", date: "Dec 24, 2026", bowl: "Sheraton Hawaiʻi Bowl", team1: "San Diego State", team2: "UNLV", spread1: "+2.5", spread2: "-2.5", ouLine: "52.5" },
-      { id: "pinstripe-2026-12-26", date: "Dec 26, 2026", bowl: "Pinstripe Bowl", team1: "Northwestern", team2: "Virginia", spread1: "+1.5", spread2: "-1.5", ouLine: "42.5" },
-      { id: "fenway-2026-12-26", date: "Dec 26, 2026", bowl: "Wasabi Fenway Bowl", team1: "Pittsburgh", team2: "James Madison", spread1: "+2.5", spread2: "-2.5", ouLine: "54.5" },
-      { id: "mayo-2026-12-26", date: "Dec 26, 2026", bowl: "Duke’s Mayo Bowl", team1: "Illinois", team2: "North Carolina", spread1: "+4.5", spread2: "-4.5", ouLine: "48.5" },
-      { id: "68-ventures-2026-12-26", date: "Dec 26, 2026", bowl: "68 Ventures Bowl", team1: "Central Michigan", team2: "Marshall", spread1: "+2.5", spread2: "-2.5", ouLine: "50.5" },
-      { id: "cactus-2026-12-26", date: "Dec 26, 2026", bowl: "Cactus Bowl", team1: "Minnesota", team2: "UCF", spread1: "+3.5", spread2: "-3.5", ouLine: "41.5" },
-      { id: "military-2026-12-28", date: "Dec 28, 2026", bowl: "Military Bowl", team1: "Army", team2: "Virginia Tech", spread1: "+3.5", spread2: "-3.5", ouLine: "50.5" },
-      { id: "holiday-2026-12-28", date: "Dec 28, 2026", bowl: "Holiday Bowl", team1: "Duke", team2: "Arizona", spread1: "+5.5", spread2: "-5.5", ouLine: "51.5" },
-      { id: "birmingham-2026-12-29", date: "Dec 29, 2026", bowl: "JLab Birmingham Bowl", team1: "East Carolina", team2: "South Carolina", spread1: "+12.5", spread2: "-12.5", ouLine: "45.5" },
-      { id: "poptarts-2026-12-29", date: "Dec 29, 2026", bowl: "Pop-Tarts Bowl", team1: "Oklahoma State", team2: "Clemson", spread1: "+2.5", spread2: "-2.5", ouLine: "50.5" },
-      { id: "alamo-2026-12-29", date: "Dec 29, 2026", bowl: "Alamo Bowl", team1: "Houston", team2: "Oregon", spread1: "+4", spread2: "-4", ouLine: "55.5" },
-      { id: "gator-2026-12-30", date: "Dec 30, 2026", bowl: "Gator Bowl", team1: "Louisville", team2: "Auburn", spread1: "+1.5", spread2: "-1.5", ouLine: "55.5" },
-      { id: "music-city-2026-12-30", date: "Dec 30, 2026", bowl: "Music City Bowl", team1: "Penn State", team2: "Kentucky", spread1: "+3.5", spread2: "-3.5", ouLine: "46.5" },
-      { id: "reliaquest-2026-12-31", date: "Dec 31, 2026", bowl: "ReliaQuest Bowl", team1: "Nebraska", team2: "Florida", spread1: "+2.5", spread2: "-2.5", ouLine: "47.5" },
-      { id: "sun-2026-12-31", date: "Dec 31, 2026", bowl: "Sun Bowl", team1: "SMU", team2: "UCLA", spread1: "+4.5", spread2: "-4.5", ouLine: "48.5" },
-      { id: "las-vegas-2026-12-31", date: "Dec 31, 2026", bowl: "Las Vegas Bowl", team1: "Ole Miss", team2: "USC", spread1: "+1.5", spread2: "-1.5", ouLine: "57.5" },
-      { id: "texas-2026-12-31", date: "Dec 31, 2026", bowl: "Texas Bowl", team1: "Baylor", team2: "Missouri", spread1: "+7.5", spread2: "-7.5", ouLine: "47.5" },
-      { id: "citrus-2027-01-02", date: "Jan 2, 2027", bowl: "Citrus Bowl", team1: "Wisconsin", team2: "Oklahoma", spread1: "+6.5", spread2: "-6.5", ouLine: "37.5" },
-      { id: "first-responder-2027-01-02", date: "Jan 2, 2027", bowl: "SERVPRO First Responder Bowl", team1: "Memphis", team2: "Louisiana Tech", spread1: "+2.5", spread2: "-2.5", ouLine: "58.5" },
-      { id: "arizona-2027-01-02", date: "Jan 2, 2027", bowl: "Arizona Bowl", team1: "Ohio", team2: "North Dakota State", spread1: "+9.5", spread2: "-9.5", ouLine: "44.5" },
-      { id: "liberty-2027-01-02", date: "Jan 2, 2027", bowl: "Liberty Bowl", team1: "Iowa State", team2: "LSU", spread1: "+6.5", spread2: "-6.5", ouLine: "52.5" }
+      { id: "cfp-quarterfinal-miami-utah-2026-12-30", date: "Dec 30, 2026", bowl: "CFP Quarterfinal — Vrbo Fiesta Bowl", team1: "Miami", team2: "Utah", spread1: "-1.5", spread2: "+1.5", ouLine: "59.5" },
+      { id: "cfp-quarterfinal-iowa-notre-dame-2027-01-01", date: "Jan 1, 2027", bowl: "CFP Quarterfinal — Goodyear Cotton Bowl", team1: "Iowa", team2: "Notre Dame", spread1: "+9.5", spread2: "-9.5", ouLine: "43.5" },
+      { id: "cfp-quarterfinal-byu-georgia-2027-01-01", date: "Jan 1, 2027", bowl: "CFP Quarterfinal — Chick-fil-A Peach Bowl", team1: "BYU", team2: "Georgia", spread1: "+17.5", spread2: "-17.5", ouLine: "48.5" },
+      { id: "cfp-quarterfinal-texas-wake-forest-2027-01-01", date: "Jan 1, 2027", bowl: "CFP Quarterfinal — Rose Bowl", team1: "Texas", team2: "Wake Forest", spread1: "-3.5", spread2: "+3.5", ouLine: "51.5" }
     ];
 
     const elGames = document.getElementById("games");
