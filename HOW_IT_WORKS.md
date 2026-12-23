@@ -11,7 +11,8 @@
 ## Pool details
 
 - Buy-in: **$20**, sent by Venmo to `james-abrams-9`.
-- Payouts: **TBD**.
+- Spread pool payouts: **1st $192, 2nd $80, 3rd $48**.
+- Total points pool payouts: **1st $80, 2nd $20**.
 - The name field suggests participants with current-season entries from `Sheet1`. A new participant can type a new name; after submitting picks, that name appears in the suggestions.
 
 ## What the backend stores
