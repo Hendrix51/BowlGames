@@ -164,8 +164,16 @@
 
     const FINAL_REVEAL_AT_ET = new Date("2027-01-25T19:30:00-05:00").getTime();
     const FINAL_GAME_IDS = new Set();
+    const NEXT_ROUND_REVEAL_AT_ET = new Date("2026-12-30T19:25:00-05:00").getTime();
+    const NEXT_ROUND_GAME_IDS = new Set([
+      "cfp-quarterfinal-miami-utah-2026-12-30",
+      "cfp-quarterfinal-iowa-notre-dame-2027-01-01",
+      "cfp-quarterfinal-byu-georgia-2027-01-01",
+      "cfp-quarterfinal-texas-wake-forest-2027-01-01"
+    ]);
 
     function isGameRevealed(gid) {
+      if (NEXT_ROUND_GAME_IDS.has(String(gid))) return Date.now() >= NEXT_ROUND_REVEAL_AT_ET;
       if (!FINAL_GAME_IDS.has(String(gid))) return true;
       return Date.now() >= FINAL_REVEAL_AT_ET;
     }

@@ -44,6 +44,14 @@ function filterCurrentSeasonPicks_(pickObj) {
   return current;
 }
 
+function hideNextRoundPicksUntilLock_(pickObj) {
+  const visiblePicks = Object.assign({}, pickObj || {});
+  if (Date.now() < PICK_SUBMISSION_CUTOFF_MS) {
+    NEXT_ROUND_GAME_IDS.forEach(gameId => delete visiblePicks[normId_(gameId)]);
+  }
+  return visiblePicks;
+}
+
 // Run once from the Apps Script editor to remove prior-season records and
 // games before Dec. 18 while preserving eligible picks, emails, and headers.
 function clearPriorSeasonEntries() {
@@ -417,6 +425,10 @@ function getPicksGrid_() {
     }
   }
 
+  for (const name of Object.keys(userPicks)) {
+    userPicks[name] = hideNextRoundPicksUntilLock_(userPicks[name]);
+  }
+
   const users = Object.keys(userPicks)
     .filter(name => Object.keys(userPicks[name] || {}).some(isCurrentSeasonGameId_))
     .sort((a, b) => a.localeCompare(b));
@@ -537,6 +549,10 @@ function getOUGrid_() {
       latestTs[name] = t;
       userOUPicks[name] = ouObj;
     }
+  }
+
+  for (const name of Object.keys(userOUPicks)) {
+    userOUPicks[name] = hideNextRoundPicksUntilLock_(userOUPicks[name]);
   }
 
   const users = Object.keys(userOUPicks)

@@ -22,7 +22,7 @@
 - A participant must use the same name and email to load their saved picks or post on the message board.
 - The backend rejects changes to a pick or total that is already saved. When new games are added to the site, participants can load their saved picks and submit picks for the newly added games.
 - Total-points predictions cover every listed bowl and playoff game, not only CFP games.
-- Quarterfinal pick submissions close Dec. 30, 2026, at 7:25 PM ET, five minutes before the first quarterfinal kickoff. The page hides the submission controls and Apps Script rejects later submissions.
+- Quarterfinal pick submissions close Dec. 30, 2026, at 7:25 PM ET, five minutes before the first quarterfinal kickoff. Those new-round picks remain hidden from the public grids until submissions close. The page hides the submission controls and Apps Script rejects later submissions.
 - Message-board posts go in a `Message_Board` sheet, which the script creates on the first board request. Public posts show the participant’s name, time, and message; they do not show email.
 - `Results` stores game IDs and winners. `OU_Results` stores game IDs and combined final scores for all listed games.
 
